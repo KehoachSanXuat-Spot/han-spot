@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3a07a"/><stop offset="1" stop-color="#b8653d"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c97b52"/><stop offset="1" stop-color="#9c5130"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="160" fill="#fff"/>
+  <!-- tấm đứng -->
+  <path d="M38 22 L92 8 L92 92 L38 108 Z" fill="url(#b)" stroke="#6e3a22" stroke-width="1.5"/>
+  <circle cx="56" cy="40" r="5" fill="#fff" stroke="#6e3a22"/>
+  <circle cx="76" cy="35" r="5" fill="#fff" stroke="#6e3a22"/>
+  <!-- tấm đáy -->
+  <path d="M38 108 L92 92 L168 112 L112 132 Z" fill="url(#a)" stroke="#6e3a22" stroke-width="1.5"/>
+  <ellipse cx="104" cy="112" rx="22" ry="9" fill="#fff" stroke="#6e3a22" stroke-width="1.5"/>
+  <circle cx="142" cy="114" r="4" fill="#fff" stroke="#6e3a22"/>
+  <!-- gân tăng cứng -->
+  <path d="M92 40 L128 100 L92 92 Z" fill="#d48a62" stroke="#6e3a22" stroke-width="1.2"/>
+  <!-- điểm hàn spot -->
+  <g fill="#e11d48"><circle cx="45" cy="104" r="2.6"/><circle cx="62" cy="99" r="2.6"/><circle cx="80" cy="95" r="2.6"/></g>
+</svg>
