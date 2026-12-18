@@ -28,6 +28,10 @@ self.addEventListener("fetch", (e) => {
   // Khác origin (API backend, ảnh ngoài...) → để trình duyệt tự xử lý.
   if (url.origin !== self.location.origin) return;
 
+  // Trang Đo kiểm 3D (/do-kiem/*) là app tĩnh riêng, nhúng trong iframe. KHÔNG đụng tới,
+  // tránh làm hỏng cache shell index.html của app chính (nhánh "navigate" ghi đè SHELL).
+  if (url.pathname.includes("/do-kiem/")) return;
+
   // Điều hướng (mở app) → network-first, offline thì trả index.
   if (req.mode === "navigate") {
     e.respondWith(

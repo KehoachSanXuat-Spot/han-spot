@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đo kiểm 3D trên mô hình .glb</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0284c7">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="appbar">
+  <button class="ib mob" id="btnTree" title="Cây đối tượng và thông số" data-ic="tree"></button>
+  <div class="brand"><span class="logo" data-ic="logo"></span><b>Đo kiểm 3D</b><span id="fileTag"></span></div>
+  <div class="seg" id="tabs">
+    <button class="tab on" data-tab="scene" title="Cảnh 3D" data-ic="cube"><span>Cảnh 3D</span></button>
+    <button class="tab" data-tab="report" title="Báo cáo" data-ic="table"><span>Báo cáo</span></button>
+  </div>
+  <div id="fileOps">
+    <!-- Nhúng trong app Hàn Spot: mô hình .glb được nạp từ SharePoint qua tìm-kiếm-Part ở
+         trang bọc (React), KHÔNG mở file cục bộ. Ẩn nút "Mở .glb" và "File mẫu". -->
+    <label class="fbtn" title="Mở mô hình chuẩn .glb" data-ic="open" hidden><span>Mở .glb</span><input type="file" id="fileGlb" accept=".glb,.gltf,model/gltf-binary,model/gltf+json,application/octet-stream" hidden></label>
+    <button class="fbtn" id="btnSample" title="Nạp file mẫu" data-ic="sample" hidden><span>File mẫu</span></button>
+    <label class="fsel" title="Đơn vị gốc của file .glb"><select id="unit">
+      <option value="1">Đơn vị: mm</option>
+      <option value="1000">Đơn vị: m (×1000)</option>
+      <option value="25.4">Đơn vị: inch (×25,4)</option>
+    </select></label>
+    <span class="vsep"></span>
+    <button class="fbtn" id="btnSave" title="Lưu phiên đo (.json)" data-ic="save"><span>Lưu phiên</span></button>
+    <label class="fbtn" title="Mở phiên đo đã lưu (.json)" data-ic="session"><span>Mở phiên</span><input type="file" id="fileSession" accept=".json,application/json" hidden></label>
+    <span class="vsep"></span>
+    <button class="fbtn" id="btnXlsx" title="Xuất báo cáo Excel" data-ic="xlsx"><span>Excel</span></button>
+    <button class="fbtn" id="btnPdf" title="Xuất PDF / In" data-ic="pdf"><span>PDF / In</span></button>
+  </div>
+  <button class="ib mob" id="btnMenu" title="Tệp và báo cáo" data-ic="menu"></button>
+</header>
+
+<main id="main">
+  <aside id="left">
+    <div class="sheetHead">
+      <span class="grab"></span>
+      <div class="seg small" id="paneSeg">
+        <button data-pane="tree" class="on">Cây đối tượng</button>
+        <button data-pane="dialog">Thông số</button>
+      </div>
+      <button class="ib sm" id="btnMulti" title="Chọn nhiều đối tượng (thay cho giữ Ctrl)" data-ic="multi"></button>
+      <button class="ib sm mob" id="btnSheetClose" title="Thu gọn" data-ic="close"></button>
+    </div>
+    <div class="paneTitle pt-tree">Cây đối tượng</div>
+    <div id="tree"></div>
+    <div class="paneTitle pt-dialog">Thông số</div>
+    <div id="dialog"><p class="muted">Tìm mã Part ở ô trên để nạp mô hình .glb. Chọn công cụ ở thanh bên phải rồi bấm lên mô hình.</p></div>
+  </aside>
+
+  <section id="center">
+    <div id="scene">
+      <canvas id="view"></canvas>
+      <svg id="leaders"></svg>
+      <div id="callouts"></div>
+      <div id="hint"></div>
+      <div id="dispPanel" class="glass" hidden></div>
+      <div id="viewStack" class="glass">
+        <button class="vbtn" data-view="fit" title="Vừa màn hình" data-ic="fit"></button>
+        <button class="vbtn" data-view="iso" title="Nhìn Iso" data-ic="iso"></button>
+        <button class="vbtn" data-view="front" title="Nhìn trước" data-ic="front"></button>
+        <button class="vbtn" data-view="top" title="Nhìn trên" data-ic="top"></button>
+        <button class="vbtn" data-view="right" title="Nhìn phải" data-ic="right"></button>
+        <span class="hsep"></span>
+        <label class="vtog" title="Hiện/ẩn bảng chú thích" data-ic="callouts"><input type="checkbox" id="chkCallouts" checked hidden></label>
+        <label class="vtog" title="Hiện/ẩn cạnh" data-ic="edges"><input type="checkbox" id="chkEdges" checked hidden></label>
+        <button class="vbtn" id="btnDisp" title="Cài đặt hiển thị kết quả" data-ic="dispset"></button>
+      </div>
+    </div>
+    <div id="report" hidden></div>
+    <footer id="status" class="glass"><span class="dotLive"></span><span id="stMsg">Sẵn sàng</span><span id="stXYZ"></span><span id="stCs"></span><span class="unitTag">mm</span></footer>
+  </section>
+
+  <nav id="rail" class="glass" aria-label="Công cụ đo">
+    <button class="rbtn accent" id="btnCreate" title="Tạo đối tượng (kiểu PolyWorks): loại, tên, nhãn chuẩn, cách tạo" data-ic="create"></button>
+    <span class="rsep"></span>
+    <button class="rbtn tool" data-tool="point" title="Điểm: bấm lên mô hình (bắt dính đỉnh)" data-ic="point"></button>
+    <button class="rbtn tool" data-tool="line" title="Đường thẳng: bấm lên một cạnh thẳng" data-ic="line"></button>
+    <button class="rbtn tool" data-tool="plane" title="Mặt phẳng: bấm lên một mặt phẳng" data-ic="plane"></button>
+    <button class="rbtn tool" data-tool="circle" title="Đường tròn: bấm lên mép lỗ hoặc thành lỗ" data-ic="circle"></button>
+    <button class="rbtn tool" data-tool="arc" title="Cung: bấm lên mép cung/góc bo" data-ic="arc"></button>
+    <button class="rbtn tool" data-tool="cylinder" title="Trụ: bấm lên thành lỗ hoặc mặt trụ" data-ic="cylinder"></button>
+    <button class="rbtn tool" data-tool="slot" title="Rãnh/ô van: bấm lên mép rãnh" data-ic="slot"></button>
+    <button class="rbtn tool" data-tool="rectangle" title="Chữ nhật: bấm lên mép lỗ chữ nhật" data-ic="rectangle"></button>
+    <button class="rbtn tool" data-tool="sphere" title="Cầu: bấm lên mặt cầu" data-ic="sphere"></button>
+    <button class="rbtn tool" data-tool="cone" title="Côn: bấm lên mặt côn" data-ic="cone"></button>
+    <button class="rbtn tool" data-tool="polygon" title="Đa giác: bấm lên mép đa giác (vòng kín)" data-ic="polygon"></button>
+    <button class="rbtn tool" data-tool="ellipse" title="Elip: bấm lên mép lỗ elip (vòng kín)" data-ic="ellipse"></button>
+    <span class="rsep"></span>
+    <button class="rbtn tool" data-tool="distance" title="Khoảng cách giữa 2 đối tượng" data-ic="distance"></button>
+    <button class="rbtn tool" data-tool="angle" title="Góc giữa 2 đối tượng có hướng" data-ic="angle"></button>
+    <button class="rbtn tool" data-tool="ptdist" title="Khoảng cách 2 điểm bấm trên mô hình" data-ic="ptdist"></button>
+    <button class="rbtn tool" data-tool="c2c" title="Tâm đến tâm: bấm mép 2 lỗ" data-ic="c2c"></button>
+    <button class="rbtn tool" data-tool="thick" title="Độ dày thành: bấm 1 điểm, đo theo pháp tuyến tới mặt đối diện" data-ic="thickness"></button>
+    <button class="rbtn tool" data-tool="edge" title="Chiều dài cạnh: bấm lên cạnh" data-ic="edgelen"></button>
+    <button class="rbtn tool" data-tool="r3p" title="Bán kính qua 3 điểm trên cung" data-ic="radius"></button>
+    <button class="rbtn tool" data-tool="angle3" title="Góc 3 điểm: đỉnh góc trước, rồi 2 điểm" data-ic="angle3"></button>
+    <button class="rbtn tool" data-tool="par" title="Độ song song: chọn chuẩn rồi đối tượng" data-ic="parallel"></button>
+    <button class="rbtn tool" data-tool="perp" title="Độ vuông góc: chọn chuẩn rồi đối tượng" data-ic="perp"></button>
+    <button class="rbtn tool" data-tool="angl" title="Độ nghiêng: chọn chuẩn rồi đối tượng, nhập góc danh nghĩa" data-ic="angularity"></button>
+    <button class="rbtn tool" data-tool="coax" title="Độ đồng trục: chọn trụ/đường tròn chuẩn rồi trụ/đường tròn" data-ic="coaxial"></button>
+    <button class="rbtn tool" data-tool="runout" title="Độ đảo: chọn trục chuẩn rồi đường tròn, trụ hoặc mặt đầu" data-ic="runout"></button>
+    <button class="rbtn tool" data-tool="sym" title="Độ đối xứng ⌯: chọn mặt giữa hoặc trục chuẩn rồi đối tượng có tâm" data-ic="symmetry"></button>
+    <button class="rbtn tool" data-tool="cbore" title="Lỗ khoét ⌴: bấm vào thành lỗ" data-ic="cbore"></button>
+    <button class="rbtn tool" data-tool="csink" title="Lỗ vát ⌵: bấm vào mặt côn miệng lỗ" data-ic="csink"></button>
+    <button class="rbtn" id="btnBbox" title="Kích thước bao theo hệ toạ độ đang dùng" data-ic="bbox"></button>
+    <button class="rbtn" id="btnMass" title="Diện tích bề mặt và thể tích" data-ic="mass"></button>
+    <span class="rsep"></span>
+    <button class="rbtn" id="btnSection" title="Mặt cắt theo X/Y/Z" data-ic="section"></button>
+    <button class="rbtn" id="btnCs" title="Hệ toạ độ từ đối tượng (mặt phẳng + hướng + gốc)" data-ic="cs"></button>
+  </nav>
+</main>
+<div id="busy" hidden><div class="spin"></div><div>Đang xử lý…</div></div>
+<script src="do-kiem.js"></script>
+</body>
+</html>
